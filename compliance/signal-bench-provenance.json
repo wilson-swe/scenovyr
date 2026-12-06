@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "demo": "Signal Bench",
+  "source_policy": "Original procedural example created for the alpha. No third-party asset files, fonts, recorded media, model weights, or network acquisitions are used. Source terms are defined in LICENSES/scope.json. The owner confirmed rights to distribute the exact MP4 under CC-BY-4.0 with attribution to wilson-swe / BlenderAI.",
+  "resources": [
+    {"id": "signal-bench.scene", "origin": "production_engine/procedural_adapter.py", "source_kind": "procedural Blender geometry, animation and lighting", "third_party_asset_files": false},
+    {"id": "signal-bench.sound", "origin": "production_engine/procedural.py", "source_kind": "mathematically generated PCM", "third_party_asset_files": false},
+    {"id": "signal-bench.output", "origin": "production_engine/pipeline.py", "source_kind": "rendered and encoded output", "in_source_tree": false, "publication_status": "prepared locally; not published", "license": "CC-BY-4.0", "sha256": "1c2d01adfa7a866e6526446ebdfd3e59ead03169899f9038436a949b27417b07"}
+  ],
+  "expressly_excluded": ["Phase 16 rendered film", "Phase 16 scene and production records", "Mixamo source and derived assets", "private vault libraries", "Poly Haven packs", "Wikimedia recordings", "voices and model files", "externally acquired fixtures"]
+}

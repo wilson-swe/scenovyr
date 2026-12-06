@@ -1,0 +1,15 @@
+# Third-party notices
+
+See the [CycloneDX inventory](compliance/alpha.cdx.json) for the observed host toolchain. External prerequisites are not redistributed by this source package. The project grant does not replace their separate terms.
+
+| Item | Role in the candidate | Disposition |
+| --- | --- | --- |
+| [Python](https://docs.python.org/3/license.html) | Host interpreter for the source-tree CLI and tests. | Install separately. Record the exact versions exercised; a CI runner does not establish the full supported range. |
+| [Blender](https://www.blender.org/about/license/) and embedded Python APIs | External renderer; scripts and shared modules can run inside Blender and use `bpy`, `bpy_extras`, `mathutils`, and Blender-provided NumPy where required by an adapter. | No Blender or separate `bpy` binaries bundled. Audit the code loaded inside Blender as part of the integrated license review. The Blender license does not by itself grant rights to rendered inputs or output. |
+| [FFmpeg / FFprobe](https://ffmpeg.org/legal.html), libx264, and AAC | External probing, mixing, encoding, and decoding tools. | No binaries bundled. FFmpeg terms depend on build configuration and linked components; verify the exact build if proposing binary distribution. Codec patent questions are separate. |
+| Optional narration providers (such as [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS) in private production) | Not required by Signal Bench. Any optional provider is installed and configured by the operator. | No private provider, vendor environment, model weights, or voice materials bundled. Review code, model, voice, and output rights separately. |
+| User-provided bundles | Compatible local inputs for the generic and operator workflows; compatibility does not imply clearance. | Not bundled. Confirm rights to use the chosen inputs and distribute the intended output; review redistribution separately for any proposed fixture. |
+| [actions/checkout v4.2.2](https://github.com/actions/checkout/tree/11bd71901bbe5b1630ceea73d27597364c9af683) | External CI-only checkout action, pinned to `11bd71901bbe5b1630ceea73d27597364c9af683`. | MIT upstream; no action source is vendored. GitHub Actions has not run against this candidate. |
+| Signal Bench | Original procedural demonstration; no third-party asset files are used. | The MP4 is separate from the source package and is licensed under CC BY 4.0 with attribution to wilson-swe / BlenderAI. See the [asset record](compliance/signal-bench-provenance.json). |
+
+The candidate excludes the private film and asset packs, browser packages and state, and private workstation records. No license for those materials is inferred from this inventory. No separately licensed material was identified as vendored in this source package. If future releases incorporate third-party code or fixtures, preserve upstream terms, identify the exact source and any modifications, and add required attributions or corresponding-source arrangements before distributing them. See [Licensing](LICENSING.md) and [Asset acquisition](ASSET_ACQUISITION.md).

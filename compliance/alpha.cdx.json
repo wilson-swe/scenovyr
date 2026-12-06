@@ -1,0 +1,31 @@
+{
+  "$schema": "https://cyclonedx.org/schema/bom-1.6.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "version": 1,
+  "metadata": {
+    "component": {"type": "application", "bom-ref": "blenderai", "name": "BlenderAI", "version": "0.1.0-alpha"},
+    "properties": [
+      {"name": "blenderai:scope", "value": "Local review candidate; source-only; versions below were observed on the macOS verification host, not declared minimums or installer pins."},
+      {"name": "blenderai:licensing", "value": "Project-owned integrated source is GPL-3.0-or-later; project-owned documentation is CC-BY-4.0. See LICENSES/scope.json for the path map. External dependencies retain their own terms."}
+    ]
+  },
+  "components": [
+    {"type": "platform", "bom-ref": "host-python", "name": "CPython", "version": "3.9.6", "licenses": [{"license": {"id": "Python-2.0"}}], "externalReferences": [{"type": "website", "url": "https://www.python.org/"}]},
+    {"type": "application", "bom-ref": "blender", "name": "Blender", "version": "5.3.0", "externalReferences": [{"type": "license", "url": "https://www.blender.org/about/license/"}]},
+    {"type": "library", "bom-ref": "blender-bpy", "name": "bpy", "version": "5.3.0"},
+    {"type": "library", "bom-ref": "blender-python", "name": "Blender embedded CPython", "version": "3.13.13", "licenses": [{"license": {"id": "Python-2.0"}}]},
+    {"type": "library", "bom-ref": "blender-numpy", "name": "Blender bundled NumPy", "version": "2.3.4", "licenses": [{"license": {"id": "BSD-3-Clause"}}]},
+    {"type": "application", "bom-ref": "ffmpeg", "name": "FFmpeg CLI", "version": "9.0.2", "licenses": [{"license": {"id": "GPL-3.0-or-later"}}], "externalReferences": [{"type": "license", "url": "https://ffmpeg.org/legal.html"}]},
+    {"type": "application", "bom-ref": "ffprobe", "name": "FFprobe CLI", "version": "9.0.2"},
+    {"type": "library", "bom-ref": "libx264", "name": "libx264 encoder used by host FFmpeg"},
+    {"type": "library", "bom-ref": "native-aac", "name": "FFmpeg native AAC encoder"},
+    {"type": "application", "bom-ref": "checkout-ci", "name": "actions/checkout (CI only)", "version": "4.2.2", "licenses": [{"license": {"id": "MIT"}}], "externalReferences": [{"type": "vcs", "url": "https://github.com/actions/checkout/tree/11bd71901bbe5b1630ceea73d27597364c9af683"}]}
+  ],
+  "dependencies": [
+    {"ref": "blenderai", "dependsOn": ["host-python", "blender", "ffmpeg", "ffprobe"]},
+    {"ref": "blender", "dependsOn": ["blender-bpy", "blender-python", "blender-numpy"]},
+    {"ref": "ffmpeg", "dependsOn": ["libx264", "native-aac"]}
+  ],
+  "compositions": [{"aggregate": "incomplete", "assemblies": ["blenderai"], "dependencies": ["blenderai"], "bom-ref": "source-release-observed-external-tools"}]
+}

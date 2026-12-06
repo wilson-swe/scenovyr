@@ -1,0 +1,295 @@
+{
+  "description": "Project grants apply to project-owned material. External references and names remain subject to their own terms.",
+  "files": {
+    ".github/workflows/ci.yml": {
+      "spdx": "GPL-3.0-or-later"
+    },
+    ".gitignore": {
+      "spdx": "GPL-3.0-or-later"
+    },
+    "ARCHITECTURE.md": {
+      "spdx": "CC-BY-4.0"
+    },
+    "ASSET_ACQUISITION.md": {
+      "spdx": "CC-BY-4.0"
+    },
+    "CHANGELOG.md": {
+      "spdx": "CC-BY-4.0"
+    },
+    "CONTRIBUTING.md": {
+      "spdx": "CC-BY-4.0"
+    },
+    "INSTALLATION.md": {
+      "spdx": "CC-BY-4.0"
+    },
+    "LICENSE": {
+      "notice": "Unmodified GNU GPL version 3 text; see the notice at its beginning.",
+      "spdx": null
+    },
+    "LICENSES/CC-BY-4.0.txt": {
+      "notice": "Unmodified Creative Commons Attribution 4.0 International legal code under its own terms.",
+      "spdx": null
+    },
+    "LICENSES/scope.json": {
+      "spdx": "GPL-3.0-or-later"
+    },
+    "LICENSING.md": {
+      "spdx": "CC-BY-4.0"
+    },
+    "README.md": {
+      "spdx": "CC-BY-4.0"
+    },
+    "ROADMAP.md": {
+      "spdx": "CC-BY-4.0"
+    },
+    "SECURITY.md": {
+      "spdx": "CC-BY-4.0"
+    },
+    "THIRD_PARTY_NOTICES.md": {
+      "spdx": "CC-BY-4.0"
+    },
+    "asset_discovery/__init__.py": {
+      "spdx": "GPL-3.0-or-later"
+    },
+    "asset_discovery/__main__.py": {
+      "spdx": "GPL-3.0-or-later"
+    },
+    "asset_discovery/browser.py": {
+      "spdx": "GPL-3.0-or-later"
+    },
+    "asset_library/__init__.py": {
+      "spdx": "GPL-3.0-or-later"
+    },
+    "asset_library/__main__.py": {
+      "spdx": "GPL-3.0-or-later"
+    },
+    "asset_library/audio.py": {
+      "spdx": "GPL-3.0-or-later"
+    },
+    "asset_library/discovery.py": {
+      "spdx": "GPL-3.0-or-later"
+    },
+    "asset_library/selection.py": {
+      "spdx": "GPL-3.0-or-later"
+    },
+    "asset_library/visual.py": {
+      "spdx": "GPL-3.0-or-later"
+    },
+    "audio_director/__init__.py": {
+      "spdx": "GPL-3.0-or-later"
+    },
+    "audio_director/__main__.py": {
+      "spdx": "GPL-3.0-or-later"
+    },
+    "audio_director/assets.py": {
+      "spdx": "GPL-3.0-or-later"
+    },
+    "audio_director/mixing.py": {
+      "spdx": "GPL-3.0-or-later"
+    },
+    "audio_director/planning.py": {
+      "spdx": "GPL-3.0-or-later"
+    },
+    "cinematic_audio/__init__.py": {
+      "spdx": "GPL-3.0-or-later"
+    },
+    "cinematic_audio/__main__.py": {
+      "spdx": "GPL-3.0-or-later"
+    },
+    "cinematic_audio/demo.py": {
+      "spdx": "GPL-3.0-or-later"
+    },
+    "cinematic_audio/library.py": {
+      "spdx": "GPL-3.0-or-later"
+    },
+    "cinematic_audio/mixer.py": {
+      "spdx": "GPL-3.0-or-later"
+    },
+    "cinematic_audio/narration.py": {
+      "spdx": "GPL-3.0-or-later"
+    },
+    "cinematic_audio/schedule.py": {
+      "spdx": "GPL-3.0-or-later"
+    },
+    "cinematic_director/__init__.py": {
+      "spdx": "GPL-3.0-or-later"
+    },
+    "cinematic_director/camera.py": {
+      "spdx": "GPL-3.0-or-later"
+    },
+    "cinematic_director/interchange.py": {
+      "spdx": "GPL-3.0-or-later"
+    },
+    "cinematic_director/plan.py": {
+      "spdx": "GPL-3.0-or-later"
+    },
+    "cinematic_director/timeline.py": {
+      "spdx": "GPL-3.0-or-later"
+    },
+    "compliance/alpha.cdx.json": {
+      "spdx": "GPL-3.0-or-later"
+    },
+    "compliance/signal-bench-provenance.json": {
+      "spdx": "GPL-3.0-or-later"
+    },
+    "phase12b/quality.py": {
+      "spdx": "GPL-3.0-or-later"
+    },
+    "phase12b/realism.py": {
+      "spdx": "GPL-3.0-or-later"
+    },
+    "phase16/blender_workshop.py": {
+      "spdx": "GPL-3.0-or-later"
+    },
+    "phase16/empty-audio.json": {
+      "spdx": "GPL-3.0-or-later"
+    },
+    "phase16/workshop.py": {
+      "spdx": "GPL-3.0-or-later"
+    },
+    "production_engine/__init__.py": {
+      "spdx": "GPL-3.0-or-later"
+    },
+    "production_engine/__main__.py": {
+      "spdx": "GPL-3.0-or-later"
+    },
+    "production_engine/audio_assets.py": {
+      "spdx": "GPL-3.0-or-later"
+    },
+    "production_engine/blender_adapter.py": {
+      "spdx": "GPL-3.0-or-later"
+    },
+    "production_engine/config.py": {
+      "spdx": "GPL-3.0-or-later"
+    },
+    "production_engine/narration.py": {
+      "spdx": "GPL-3.0-or-later"
+    },
+    "production_engine/pipeline.py": {
+      "spdx": "GPL-3.0-or-later"
+    },
+    "production_engine/procedural.py": {
+      "spdx": "GPL-3.0-or-later"
+    },
+    "production_engine/procedural_adapter.py": {
+      "spdx": "GPL-3.0-or-later"
+    },
+    "production_engine/resources.py": {
+      "spdx": "GPL-3.0-or-later"
+    },
+    "production_engine/visual_assets.py": {
+      "spdx": "GPL-3.0-or-later"
+    },
+    "quality_engine/__init__.py": {
+      "spdx": "GPL-3.0-or-later"
+    },
+    "quality_engine/__main__.py": {
+      "spdx": "GPL-3.0-or-later"
+    },
+    "quality_engine/analytics.schema.json": {
+      "spdx": "GPL-3.0-or-later"
+    },
+    "quality_engine/demo.py": {
+      "spdx": "GPL-3.0-or-later"
+    },
+    "quality_engine/evaluate.py": {
+      "spdx": "GPL-3.0-or-later"
+    },
+    "quality_engine/examples/after.evidence.json": {
+      "spdx": "GPL-3.0-or-later"
+    },
+    "quality_engine/examples/before.evidence.json": {
+      "spdx": "GPL-3.0-or-later"
+    },
+    "quality_engine/experiments.py": {
+      "spdx": "GPL-3.0-or-later"
+    },
+    "quality_engine/media.py": {
+      "spdx": "GPL-3.0-or-later"
+    },
+    "quality_engine/presets.json": {
+      "spdx": "GPL-3.0-or-later"
+    },
+    "quality_engine/registry.json": {
+      "spdx": "GPL-3.0-or-later"
+    },
+    "quality_engine/report.schema.json": {
+      "spdx": "GPL-3.0-or-later"
+    },
+    "schemas/cinematic-scene.schema.json": {
+      "spdx": "GPL-3.0-or-later"
+    },
+    "scripts/free_audio_library.py": {
+      "spdx": "GPL-3.0-or-later"
+    },
+    "scripts/load_animation_asset.py": {
+      "spdx": "GPL-3.0-or-later"
+    },
+    "scripts/load_mannequin_asset.py": {
+      "spdx": "GPL-3.0-or-later"
+    },
+    "scripts/load_vault_asset.py": {
+      "spdx": "GPL-3.0-or-later"
+    },
+    "scripts/movement_controller.py": {
+      "spdx": "GPL-3.0-or-later"
+    },
+    "scripts/package_animation_catalog.py": {
+      "spdx": "GPL-3.0-or-later"
+    },
+    "scripts/shorts_camera.py": {
+      "spdx": "GPL-3.0-or-later"
+    },
+    "scripts/shorts_core.py": {
+      "spdx": "GPL-3.0-or-later"
+    },
+    "scripts/shorts_overlay.py": {
+      "spdx": "GPL-3.0-or-later"
+    },
+    "scripts/shorts_production.py": {
+      "spdx": "GPL-3.0-or-later"
+    },
+    "scripts/tests/test_free_audio_library.py": {
+      "spdx": "GPL-3.0-or-later"
+    },
+    "scripts/validate_walking_quality.py": {
+      "spdx": "GPL-3.0-or-later"
+    },
+    "sound_library/manifest.json": {
+      "spdx": "GPL-3.0-or-later"
+    },
+    "tests/test_asset_library.py": {
+      "spdx": "GPL-3.0-or-later"
+    },
+    "tests/test_audio_director.py": {
+      "spdx": "GPL-3.0-or-later"
+    },
+    "tests/test_audio_library.py": {
+      "spdx": "GPL-3.0-or-later"
+    },
+    "tests/test_audio_mixer.py": {
+      "spdx": "GPL-3.0-or-later"
+    },
+    "tests/test_audio_narration.py": {
+      "spdx": "GPL-3.0-or-later"
+    },
+    "tests/test_audio_schedule.py": {
+      "spdx": "GPL-3.0-or-later"
+    },
+    "tests/test_phase16_workshop.py": {
+      "spdx": "GPL-3.0-or-later"
+    },
+    "tests/test_portable_release.py": {
+      "spdx": "GPL-3.0-or-later"
+    },
+    "tests/test_procedural_scene.py": {
+      "spdx": "GPL-3.0-or-later"
+    },
+    "tests/test_production_audio.py": {
+      "spdx": "GPL-3.0-or-later"
+    },
+    "tests/test_production_cli.py": {
+      "spdx": "GPL-3.0-or-later"
+    }
+  }
+}
