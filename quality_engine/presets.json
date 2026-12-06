@@ -1,0 +1,31 @@
+{
+  "default": {
+    "min_width": 1280,
+    "min_height": 720,
+    "min_fps": 24,
+    "max_fps": 60,
+    "video_codecs": ["h264", "hevc", "av1", "vp9"],
+    "audio_codecs": ["aac", "opus", "pcm_s16le"],
+    "black_seconds": 0.2,
+    "freeze_seconds": 0.5,
+    "cut_score": 0.4,
+    "peak_dbfs": -0.1,
+    "min_rms_dbfs": -30,
+    "max_rms_dbfs": -10,
+    "silence_seconds": 0.5,
+    "sync_seconds": 0.1,
+    "subtitle_cps": 20,
+    "subtitle_min_seconds": 0.5,
+    "safe_margin": 0.05,
+    "continuity_distance": 0.5,
+    "foot_slide_distance": 0.05,
+    "render_seconds": 3600,
+    "memory_mb": 8192
+  },
+  "preview": {
+    "extends": "default",
+    "min_width": 640,
+    "min_height": 360,
+    "min_fps": 10
+  }
+}

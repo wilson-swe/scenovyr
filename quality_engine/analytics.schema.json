@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:blenderai:local-analytics:1.0",
+  "title": "Optional local-only observational analytics import",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "video_id", "provenance", "window", "cohort", "metrics", "caveats"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "video_id": {"type": "string", "minLength": 1},
+    "provenance": {
+      "type": "object", "additionalProperties": false,
+      "required": ["source", "exported_at", "local_only"],
+      "properties": {
+        "source": {"enum": ["user_supplied_youtube_export", "unavailable"]},
+        "exported_at": {"type": ["string", "null"], "format": "date-time"},
+        "local_only": {"const": true}
+      }
+    },
+    "window": {
+      "type": "object", "additionalProperties": false,
+      "required": ["start", "end", "timezone"],
+      "properties": {
+        "start": {"type": ["string", "null"], "format": "date-time"},
+        "end": {"type": ["string", "null"], "format": "date-time"},
+        "timezone": {"type": ["string", "null"], "minLength": 1}
+      }
+    },
+    "cohort": {"type": "string", "minLength": 1},
+    "metrics": {
+      "type": "object", "additionalProperties": false,
+      "required": ["retention", "swipe_away", "average_view_duration", "engagement"],
+      "properties": {
+        "retention": {"$ref": "#/$defs/retention"},
+        "swipe_away": {"$ref": "#/$defs/rate"},
+        "average_view_duration": {"$ref": "#/$defs/duration"},
+        "engagement": {"$ref": "#/$defs/engagement"}
+      }
+    },
+    "caveats": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}}
+  },
+  "$defs": {
+    "availability": {
+      "type": "object",
+      "required": ["status", "value", "reason"],
+      "properties": {
+        "status": {"enum": ["available", "unavailable"]},
+        "reason": {"type": "string", "minLength": 1}
+      },
+      "allOf": [
+        {"if": {"properties": {"status": {"const": "unavailable"}}}, "then": {"properties": {"value": {"type": "null"}}}},
+        {"if": {"properties": {"status": {"const": "available"}}}, "then": {"properties": {"value": {"not": {"type": "null"}}}}}
+      ]
+    },
+    "rate": {
+      "allOf": [{"$ref": "#/$defs/availability"}],
+      "properties": {"value": {"type": ["number", "null"], "minimum": 0, "maximum": 1}, "unit": {"const": "fraction"}},
+      "required": ["unit"]
+    },
+    "duration": {
+      "allOf": [{"$ref": "#/$defs/availability"}],
+      "properties": {"value": {"type": ["number", "null"], "minimum": 0}, "unit": {"const": "seconds"}},
+      "required": ["unit"]
+    },
+    "retention": {
+      "allOf": [{"$ref": "#/$defs/availability"}],
+      "properties": {"value": {"type": ["array", "null"], "minItems": 1, "items": {
+        "type": "object", "additionalProperties": false, "required": ["position_fraction", "viewer_ratio"],
+        "properties": {"position_fraction": {"type": "number", "minimum": 0, "maximum": 1}, "viewer_ratio": {"type": "number", "minimum": 0}}
+      }}}
+    },
+    "engagement": {
+      "allOf": [{"$ref": "#/$defs/availability"}],
+      "properties": {"value": {"type": ["object", "null"], "additionalProperties": false,
+        "required": ["views", "likes", "comments", "shares"], "properties": {
+          "views": {"type": "integer", "minimum": 0}, "likes": {"type": "integer", "minimum": 0},
+          "comments": {"type": "integer", "minimum": 0}, "shares": {"type": "integer", "minimum": 0}
+        }}}
+    }
+  }
+}

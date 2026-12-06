@@ -1,0 +1,14 @@
+{
+  "schema_version": "1.0",
+  "evidence_policy": "Catalog suggestions are hypotheses, not verified fixes. Record measured outcomes and exact tested scope in an explicitly selected experiment root. Technical nonregression is not cinematic judgment or production approval.",
+  "defects": [
+    {"code": "black_frames", "category": "rendering", "description": "Unexpected black frames outside intentional transitions", "suggested_fix": "Inspect lighting, visibility keys and render completion at reported timecodes; retest black-frame count.", "tested_scope": []},
+    {"code": "frozen_frames", "category": "animation", "description": "Unexpected repeated frames or held animation", "suggested_fix": "Inspect animation keys, frame sampling and intended holds at reported timecodes; retest continuity.", "tested_scope": []},
+    {"code": "visual_discontinuity", "category": "rendering", "description": "Unexpected abrupt visual change", "suggested_fix": "Inspect camera cuts, object visibility and exposure changes; compare the same discontinuity method after an isolated change.", "tested_scope": []},
+    {"code": "foot_sliding", "category": "animation", "description": "Foot motion during declared contact intervals", "suggested_fix": "Inspect contact metadata and foot constraints; retest contact displacement on the same scene and intervals.", "tested_scope": []},
+    {"code": "animation_discontinuity", "category": "animation", "description": "Discontinuous transforms or pose motion", "suggested_fix": "Inspect curve interpolation and keyframe transitions; retest identical continuity measurements.", "tested_scope": []}
+  ],
+  "successful_fixes": [],
+  "presets": [],
+  "experiments": []
+}
