@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:blenderai:cinematic-scene:1",
+  "title": "Bounded structured cinematic scene v1",
+  "description": "Structural authoring schema. compile_plan additionally validates finite numbers, references, timing, reach, exclusive channels and shot coverage. World coordinates are metres, Z up; positions are base centres, bounds are width/depth/height. No prose execution.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "asset_root", "duration", "objectives", "actors", "objects", "events", "shots", "narration", "audio_cues"],
+  "properties": {
+    "version": {"const": 1, "type": "integer"},
+    "asset_root": {"$ref": "#/$defs/text"},
+    "duration": {"type": "number", "exclusiveMinimum": 0},
+    "objectives": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/text"}},
+    "actors": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/actor"}},
+    "objects": {"type": "array", "items": {"$ref": "#/$defs/object"}},
+    "events": {"type": "array", "items": {"$ref": "#/$defs/event"}},
+    "shots": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/shot"}},
+    "narration": {"type": "array", "items": {"$ref": "#/$defs/narration"}},
+    "audio_cues": {"type": "array", "items": {"$ref": "#/$defs/audio"}}
+  },
+  "$defs": {
+    "text": {"type": "string", "minLength": 1, "pattern": "\\S"},
+    "vector": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "number"}},
+    "bounds": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "number", "exclusiveMinimum": 0}},
+    "actor": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "asset", "position", "bounds", "objective"],
+      "properties": {
+        "id": {"$ref": "#/$defs/text"}, "asset": {"$ref": "#/$defs/text"},
+        "position": {"$ref": "#/$defs/vector"}, "bounds": {"$ref": "#/$defs/bounds"},
+        "objective": {"$ref": "#/$defs/text"}
+      }
+    },
+    "object": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "asset", "position", "bounds", "interaction_point", "interactions"],
+      "properties": {
+        "id": {"$ref": "#/$defs/text"}, "asset": {"$ref": "#/$defs/text"},
+        "position": {"$ref": "#/$defs/vector"}, "bounds": {"$ref": "#/$defs/bounds"},
+        "interaction_point": {"$ref": "#/$defs/vector"},
+        "interactions": {"enum": [[], ["open_safe"]]}
+      }
+    },
+    "event": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "action", "actor", "start", "duration", "depends_on"],
+      "properties": {
+        "id": {"$ref": "#/$defs/text"},
+        "action": {"enum": ["move", "approach", "stop", "turn", "look", "clip", "reaction", "open_safe"]},
+        "actor": {"$ref": "#/$defs/text"}, "target": {"$ref": "#/$defs/text"},
+        "destination": {"$ref": "#/$defs/vector"},
+        "clip": {"enum": ["walking", "running", "idle", "sitting", "stand_up", "looking_around"]},
+        "trigger": {"$ref": "#/$defs/text"},
+        "start": {"type": "number", "minimum": 0},
+        "duration": {"type": "number", "exclusiveMinimum": 0},
+        "depends_on": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/text"}}
+      },
+      "allOf": [
+        {"if": {"properties": {"action": {"const": "move"}}}, "then": {"required": ["destination", "clip"], "properties": {"target": false, "trigger": false, "clip": {"enum": ["walking", "running"]}}}},
+        {"if": {"properties": {"action": {"const": "approach"}}}, "then": {"required": ["target", "clip"], "properties": {"destination": false, "trigger": false, "clip": {"enum": ["walking", "running"]}}}},
+        {"if": {"properties": {"action": {"enum": ["stop", "open_safe"]}}}, "then": {"required": ["target"], "properties": {"destination": false, "clip": false, "trigger": false}}},
+        {"if": {"properties": {"action": {"enum": ["turn", "look"]}}}, "then": {"oneOf": [{"required": ["target"]}, {"required": ["destination"]}], "properties": {"clip": false, "trigger": false}}},
+        {"if": {"properties": {"action": {"const": "clip"}}}, "then": {"required": ["clip"], "properties": {"target": false, "destination": false, "trigger": false}}},
+        {"if": {"properties": {"action": {"const": "reaction"}}}, "then": {"required": ["clip", "trigger"], "properties": {"target": false, "destination": false}}}
+      ]
+    },
+    "shot": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "kind", "focus", "start", "duration"],
+      "properties": {
+        "id": {"$ref": "#/$defs/text"},
+        "kind": {"enum": ["establishing", "medium", "close_up", "object", "follow", "reveal"]},
+        "focus": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/text"}},
+        "start": {"type": "number", "minimum": 0},
+        "duration": {"type": "number", "exclusiveMinimum": 0}
+      }
+    },
+    "narration": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "event", "offset", "text", "duration_seconds"],
+      "properties": {
+        "id": {"$ref": "#/$defs/text"}, "event": {"$ref": "#/$defs/text"},
+        "offset": {"type": "number", "minimum": 0}, "text": {"$ref": "#/$defs/text"},
+        "duration_seconds": {"type": "number", "exclusiveMinimum": 0}
+      }
+    },
+    "audio": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "event", "offset", "category", "metadata"],
+      "properties": {
+        "id": {"$ref": "#/$defs/text"}, "event": {"$ref": "#/$defs/text"},
+        "offset": {"type": "number", "minimum": 0},
+        "category": {"enum": ["footsteps", "door_open", "reaction", "reveal", "transition"]},
+        "target": {"$ref": "#/$defs/text"},
+        "metadata": {"type": "object", "required": ["duration_seconds", "description"],
+          "properties": {"duration_seconds": {"type": "number", "exclusiveMinimum": 0},
+                         "description": {"$ref": "#/$defs/text"}}}
+      }
+    }
+  }
+}
