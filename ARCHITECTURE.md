@@ -22,8 +22,8 @@ Phase 16 remains the private quality baseline. The workshop operator reference t
 
 ## Boundary and compatibility
 
-The project rename does not change existing schema identifiers, request and receipt formats, or cache contracts. The legacy module and environment names remain the working interfaces in this candidate; see [CLI and environment compatibility](INSTALLATION.md#cli-and-environment-compatibility).
+The project rename does not change existing schema identifiers, request and receipt formats, or cache contracts. The Scenovyr CLI adds branded module and environment names while preserving the legacy interfaces; see [CLI and environment compatibility](INSTALLATION.md#cli-and-environment-compatibility).
 
-A subprocess does not prove an independent licensing boundary: Python modules loaded by Blender may import shared project code, and the host and worker depend on the same request and receipt formats. Treat this as an integrated system for the [license proposal](LICENSING.md).
+A subprocess does not prove an independent licensing boundary: Python modules loaded by Blender may import shared project code, and the host and worker depend on the same request and receipt formats. Treat this as an integrated system for the [license scope](LICENSING.md).
 
 Before depending on a private adapter across repositories, publish an explicit adapter protocol version. The proposed first contract is adapter protocol `1`: version its requests, worker invocation, receipts, and approval semantics together, with fixtures on both sides. Reject unsupported versions explicitly; do not silently fall back or reinterpret old approvals. This proposal is separate from the generic request's existing `version: 1` field and is not a claim that the alpha already implements a stable adapter API. See [Contributing](CONTRIBUTING.md).

@@ -1,6 +1,6 @@
 # Security
 
-No public vulnerability intake or supported-version policy is announced for the unreleased Scenovyr candidate. The planned `wilson-swe/scenovyr` repository does not establish a vulnerability reporting channel. If you already have an authorized private channel to the project owner, use it rather than posting sensitive material publicly. Include the revision, affected component, impact, and a minimal sanitized description. Do not send credentials, private footage or scenes, personal data, or raw run logs. If there is no verified private route, withhold sensitive details until one is confirmed.
+No public vulnerability intake or supported-version policy is announced for the unreleased Scenovyr candidate. The `wilson-swe/scenovyr` repository does not establish a vulnerability reporting channel. If you already have an authorized private channel to the project owner, use it rather than posting sensitive material publicly. Include the revision, affected component, impact, and a minimal sanitized description. Do not send credentials, private footage or scenes, personal data, or raw run logs. If there is no verified private route, withhold sensitive details until one is confirmed.
 
 ## Run locally with reviewed inputs
 
