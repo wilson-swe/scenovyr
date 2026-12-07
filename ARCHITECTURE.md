@@ -1,4 +1,4 @@
-# Architecture
+# Scenovyr architecture
 
 ## Public alpha: Signal Bench
 
@@ -21,6 +21,8 @@ The generic engine uses version 1 requests and compatible, rights-cleared bundle
 Phase 16 remains the private quality baseline. The workshop operator reference translates measured narration and shot plans into scenes, a five-shot inspection strip, captions, and an approved cut. Its adapter uses Blender's APIs and shared production helpers. The reference implementation is not a reproduction kit: it does not ship the film or its original inputs and does not replace the private workshop.
 
 ## Boundary and compatibility
+
+The project rename does not change existing schema identifiers, request and receipt formats, or cache contracts. The legacy module and environment names remain the working interfaces in this candidate; see [CLI and environment compatibility](INSTALLATION.md#cli-and-environment-compatibility).
 
 A subprocess does not prove an independent licensing boundary: Python modules loaded by Blender may import shared project code, and the host and worker depend on the same request and receipt formats. Treat this as an integrated system for the [license proposal](LICENSING.md).
 

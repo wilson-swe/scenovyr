@@ -1,23 +1,66 @@
-# BlenderAI
+# Scenovyr
 
-**v0.1.0-alpha candidate — not released.**
+**From stories to cinematic worlds.**
 
-BlenderAI is a local, script-driven toolkit for building, reviewing, and rendering short videos with Blender. It keeps scene construction separate from final rendering so an operator can inspect a preview before spending time on production. It is not a Blender add-on, a hosted service, or a text-to-video generator.
+Open-source cinematic 3D video production engine powered by Blender.
 
-## Public alpha scope
+Scenovyr uses **Blender, Python, and FFmpeg** to build, preview, and render short videos locally. It is designed for operators who want a repeatable workflow: build a scene, inspect and approve a preview, then render an MP4. It is not a Blender add-on, a hosted service, or a text-to-video generator.
 
-- **Signal Bench** is the procedural demo. Prepare inputs, build a Blender scene, inspect and approve a SHA-256-bound preview, then produce an MP4. An isolated run on macOS produced and decoded a two-second, 360 × 202 clip at 12 fps, without downloaded media, models, or workstation configuration. This is a reproducible technical example, not a performance benchmark.
-- **Generic production** accepts compatible, rights-cleared bundles supplied by the operator. Quality evaluation is available for the supported legacy generic profile, not promised for Signal Bench. The older Phase 12A narrative and Phase 12C station request variants are private and rejected by candidate validation.
-- **Phase 16 operator reference** shows how prepared narration and assets feed the workshop workflow. It requires compatible, rights-cleared local inputs; the private production inputs and film are not included.
+**Status:** `v0.1.0-alpha` candidate, not yet released. The project repository is [wilson-swe/scenovyr](https://github.com/wilson-swe/scenovyr). Start with [installation and tested tool versions](INSTALLATION.md) or try the procedural demo below.
 
-Start with [Installation and the demo walkthrough](INSTALLATION.md). See [Architecture](ARCHITECTURE.md) for how the routes differ. External asset acquisition and optional user-provided narration are outside the Signal Bench demo.
+## Quickstart: reproduce the Signal Bench demo
 
-## Private quality baseline
+Signal Bench generates a Blender scene from procedural inputs. It does not require downloaded media, model weights, text-to-speech, or workstation-specific configuration. From the source root, with Python, Blender, FFmpeg, and FFprobe available, run these commands one at a time using fresh draft and run directories. Stop if any step fails.
 
-Phase 16 is the approved quality baseline, not the public example. Its narration-driven timing, five-shot inspection strip, animation, captions, and sound design were developed for the private reference short, *El taller del eco*. The film, production inputs, and private history are withheld. The public alpha does not reproduce the short or establish parity with it.
+```sh
+python -m scenovyr.procedural prepare --draft demo-input
+python -m scenovyr.procedural build --draft demo-input --run demo-run
+python -m scenovyr.procedural preview --run demo-run
+```
+
+Inspect `demo-run/preview.png`. Replace `HASH` with the exact SHA-256 reported for the preview, then approve and render:
+
+```sh
+python -m scenovyr.procedural approve-preview --run demo-run --sha256 HASH
+python -m scenovyr.procedural produce --run demo-run
+```
+
+An isolated macOS run produced and decoded a two-second H.264/AAC MP4 at 360 × 202 and 12 fps. This is a reproducible technical example, not a benchmark or a cross-platform support claim. Watch your output; decoding alone does not establish visual quality. The [full walkthrough](INSTALLATION.md) covers prerequisites, outputs, and recovery.
+
+To inspect the generic and procedural command-line interfaces without rendering, use the module names available in this candidate:
+
+```sh
+python -m scenovyr --help
+python -m scenovyr.procedural --help
+```
+
+The primary entry points are `python -m scenovyr` and `python -m scenovyr.procedural`. The existing command and environment variable names are retained for compatibility; see [CLI and environment compatibility](INSTALLATION.md#cli-and-environment-compatibility) for precedence and legacy routes.
+
+## Architecture: scene build, preview approval, and final render
+
+The Python CLI coordinates input preparation and the production stages. Blender builds scenes and renders frames; FFmpeg encodes video and FFprobe inspects media. Signal Bench binds approval to the preview's SHA-256 digest, so the final render is gated on the preview the operator inspected. Separating scene build from final rendering gives the operator a checkpoint before committing render time. See the [architecture and route boundaries](ARCHITECTURE.md).
+
+## Capabilities and use cases
+
+| Use case | What the alpha provides |
+| --- | --- |
+| Learn or test a local Blender rendering workflow | Run Signal Bench end to end with procedural inputs and inspect the preview before rendering. |
+| Prototype a short with your own media | Use generic production with compatible, rights-cleared assets. Quality evaluation is available for the supported legacy generic profile, not promised for Signal Bench. |
+| Study a narration-led production workflow | Read the Phase 16 operator reference for narration-driven timing and shot inspection. It requires compatible local inputs and does not reproduce the private reference cut. |
+
+[Asset acquisition](ASSET_ACQUISITION.md) and optional operator-provided narration are outside the Signal Bench demo. The older Phase 12A narrative and Phase 12C station request variants are private and rejected by candidate validation.
+
+## FAQ
+
+**Does Scenovyr generate videos from text prompts?** No. It runs an operator-driven production workflow in Blender; it is not a text-to-video model.
+
+**Do I need an AI model or cloud credentials to try the demo?** No. Signal Bench uses local tools and procedural inputs. See the [tested environment](INSTALLATION.md) for the software versions used in verification.
+
+**Can I reproduce the Phase 16 reference film?** No. Phase 16 is a private quality baseline, not the public demo. Its film, production inputs, and private history are excluded. Use Signal Bench to reproduce the public workflow.
+
+**Can I reuse the code and demo?** Project-owned integrated code is GPL-3.0-or-later; project-owned documentation is CC BY 4.0. Signal Bench is prepared as a separately credited CC BY 4.0 release asset. See [licensing scope](LICENSING.md) and [third-party notices](THIRD_PARTY_NOTICES.md) for details.
+
+## Project resources
 
 - [Contributing and maintenance](CONTRIBUTING.md) · [Security](SECURITY.md)
-- [Asset acquisition](ASSET_ACQUISITION.md) · [Third-party notices](THIRD_PARTY_NOTICES.md) · [Licensing](LICENSING.md)
 - [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md)
-
-Project-owned integrated code is GPL-3.0-or-later; project-owned documentation is CC BY 4.0. Signal Bench is prepared as a separately credited CC BY 4.0 release asset. The private Phase 16 film is excluded.

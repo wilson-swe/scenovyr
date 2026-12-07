@@ -8,15 +8,16 @@ import wave
 from . import pipeline
 
 
-def parser(*, audio_commands=True, resource_commands=True):
-    root = argparse.ArgumentParser(description='Local production engine v1; only explicit audio-discover/audio-download use network; no implicit renders, retries or overwrites.')
+def parser(*, audio_commands=True, resource_commands=True, prog=None,
+           blender_options=None, contact_options=None, demo_module='production_engine.procedural'):
+    root = argparse.ArgumentParser(prog=prog, description='Local production engine v1; only explicit audio-discover/audio-download use network; no implicit renders, retries or overwrites.')
     commands = root.add_subparsers(dest='command', required=True)
     for name in ('validate', 'build'):
         cmd = commands.add_parser(name, help='Validate without writes' if name == 'validate' else 'Construct static scene only; NEW run directory')
-        cmd.add_argument('--config', required=True, help='Version-1 generic user-asset request JSON; narrative and station_story are unavailable in this alpha. For the standalone demo use python -m production_engine.procedural.')
+        cmd.add_argument('--config', required=True, help=f'Version-1 generic user-asset request JSON; narrative and station_story are unavailable in this alpha. For the standalone demo use python -m {demo_module}.')
         if name == 'build':
             cmd.add_argument('--run', required=True, help='Exclusive new directory below integration cwd; existing parent required')
-            cmd.add_argument('--blender', help=pipeline.BLENDER_HELP)
+            cmd.add_argument('--blender', **(blender_options or {'help': pipeline.BLENDER_HELP}))
     for name, help_text in (
         ('preview', 'One still preview attempt; no retry'),
         ('approve-preview', 'Explicit human inspection gate; requires exact preview hash'),
@@ -35,12 +36,14 @@ def parser(*, audio_commands=True, resource_commands=True):
         cmd = commands.add_parser('resource-plan', help='Offline catalog needs plan; trusted visuals run isolated Blender compatibility imports; no scene binding or acquisition')
         cmd.add_argument('--config', required=True, help='Resource options JSON; docs/PHASE15_PRODUCTION.md and docs/PHASE15_VISUAL_PRODUCTION.md')
     from scripts.free_audio_library import CATEGORIES
+    if contact_options is None:
+        contact_options = dict(default=os.environ.get('BLENDERAI_COMMONS_CONTACT'),
+                               help='Operator contact; defaults to BLENDERAI_COMMONS_CONTACT; required for network access')
     for name in ('audio-discover', 'audio-download'):
         cmd = commands.add_parser(name, help='OPT-IN official Commons metadata discovery' if name == 'audio-discover'
                                   else 'OPT-IN reverified CC0-only Commons download/cache reuse')
         cmd.add_argument('query' if name == 'audio-discover' else 'page_id')
-        cmd.add_argument('--contact', default=os.environ.get('BLENDERAI_COMMONS_CONTACT'),
-                         help='Operator contact; defaults to BLENDERAI_COMMONS_CONTACT; required for network access')
+        cmd.add_argument('--contact', **contact_options)
         cmd.add_argument('--category', required=True, choices=sorted(CATEGORIES))
         if name == 'audio-download':
             cmd.add_argument('--root', default='audio-library', help='Local cache root')
@@ -48,12 +51,15 @@ def parser(*, audio_commands=True, resource_commands=True):
     return root
 
 
-def main(argv=None):
+def main(argv=None, *, prog=None, blender_options=None, contact_options=None,
+         demo_module='production_engine.procedural'):
     argv = sys.argv[1:] if argv is None else argv
     # Keep legacy argparse diagnostics byte-for-byte stable, including usage.
     legacy = ('validate', 'build', 'preview', 'approve-preview', 'produce', 'evaluate', 'generate-narration')
     args = parser(audio_commands=not argv or argv[0] not in legacy,
-                  resource_commands=not argv or argv[0] == 'resource-plan').parse_args(argv)
+                  resource_commands=not argv or argv[0] == 'resource-plan', prog=prog,
+                  blender_options=blender_options, contact_options=contact_options,
+                  demo_module=demo_module).parse_args(argv)
     try:
         if args.command in ('audio-discover', 'audio-download'):
             from scripts.free_audio_library import main as audio_main

@@ -19,8 +19,8 @@ def prepare(draft):
             'frames': config['duration'] * config['fps']}
 
 
-def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
+def main(argv=None, *, prog=None, blender_options=None):
+    parser = argparse.ArgumentParser(prog=prog, description=__doc__)
     commands = parser.add_subparsers(dest='command', required=True)
     for name, help_text in (
             ('prepare', 'Create a new draft with fixed settings and deterministic synthetic tone'),
@@ -34,7 +34,7 @@ def main(argv=None):
         if name != 'prepare':
             command.add_argument('--run', required=True, help='Non-hidden child directory; build requires a new directory')
         if name == 'build':
-            command.add_argument('--blender', help=pipeline.BLENDER_HELP)
+            command.add_argument('--blender', **(blender_options or {'help': pipeline.BLENDER_HELP}))
         if name == 'approve-preview':
             command.add_argument('--sha256', required=True, help='SHA-256 returned by preview, after visual inspection')
     args = parser.parse_args(argv)

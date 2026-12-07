@@ -2,6 +2,7 @@
 
 ## Unreleased — proposed v0.1.0-alpha
 
+- Adopt the Scenovyr project name and document the planned `wilson-swe/scenovyr` repository and primary CLI and environment names. This documentation change does not rename working commands or data contracts.
 - Document Signal Bench, a procedural example that exercises scene construction, preview, explicit hash-bound approval, and MP4 production without private assets.
 - Retain generic production with operator-supplied compatible bundles and the Phase 16 operator reference. Reject private Phase 12A narrative and Phase 12C station variants at validation; retain evaluation for the supported legacy generic profile only.
 - Define the candidate's source-tree setup, Blender selection order, licensing and provenance rules, and proposed Linux host-Python CI. Render verification and release approval are separate from these changes.

@@ -13,7 +13,7 @@ The candidate CI proposes a single Linux host-Python job with repository read ac
 
 ## One upstream after delivery
 
-After authorized publication, the public repository is canonical for shareable code, tests, documentation, and interface contracts. Develop shared fixes there first and bring reviewed public releases or commits **public → private**. Keep only private assets, configuration, and adapters needed for private production on the private side, with the existing Phase 16 history and baseline preserved.
+After authorized publication, the planned Scenovyr repository, `wilson-swe/scenovyr`, becomes canonical for shareable code, tests, documentation, and interface contracts. Develop shared fixes there first and bring reviewed public releases or commits **public → private**. Keep only private assets, configuration, and adapters needed for private production on the private side, with the existing Phase 16 history and baseline preserved.
 
 If a shareable fix originates privately, re-create the smallest sanitized patch in a fresh public branch. Review **private → public** changes for ownership, dependencies, private paths, assets, and metadata before proposing them. Do not sync branches, mirror repositories, or export private history; do not maintain parallel copies of shared modules.
 
