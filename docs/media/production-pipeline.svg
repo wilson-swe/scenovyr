@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="516" viewBox="0 0 480 516" role="img" aria-labelledby="title desc">
+  <title id="title">Signal Bench production pipeline</title>
+  <desc id="desc">Python prepares local inputs and Blender builds the scene. Blender renders an inspection still. The operator inspects it and approves its exact SHA-256 for the current build. With that approval, Blender renders, FFmpeg encodes the MP4, and FFprobe checks the output.</desc>
+  <rect x="1" y="1" width="478" height="514" rx="22" fill="#101923" stroke="#647C8C" stroke-width="2"/>
+  <g font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <text x="26" y="39" fill="#9BE5DE" font-size="18" font-weight="650" letter-spacing="1.2">SIGNAL BENCH / PROCEDURAL ROUTE</text>
+    <text x="26" y="76" fill="#F6F8FA" font-size="32" font-weight="700">Production pipeline</text>
+    <path d="M54 142V453" fill="none" stroke="#81A7B3" stroke-width="2"/>
+    <path d="m49 197 5 5 5-5m-10 100 5 5 5-5m-10 100 5 5 5-5" fill="none" stroke="#B5CBD2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <g fill="#182734" stroke="#456271" stroke-width="1.5">
+      <rect x="79" y="107" width="375" height="82" rx="11"/>
+      <rect x="79" y="207" width="375" height="82" rx="11"/>
+      <rect x="79" y="407" width="375" height="82" rx="11"/>
+    </g>
+    <rect x="79" y="307" width="375" height="82" rx="11" fill="#173534" stroke="#83D7CA" stroke-width="2"/>
+    <g fill="#263C4A" stroke="#81A7B3" stroke-width="1.5">
+      <circle cx="54" cy="148" r="19"/>
+      <circle cx="54" cy="248" r="19"/>
+      <circle cx="54" cy="448" r="19"/>
+    </g>
+    <circle cx="54" cy="348" r="19" fill="#9BE5DE"/>
+    <g text-anchor="middle" fill="#F6F8FA" font-size="17" font-weight="700">
+      <text x="54" y="154">01</text>
+      <text x="54" y="254">02</text>
+      <text x="54" y="354" fill="#101923">03</text>
+      <text x="54" y="454">04</text>
+    </g>
+
+    <g fill="#F6F8FA" font-size="26" font-weight="700">
+      <text x="99" y="141">Prepare &amp; build</text>
+      <text x="99" y="241">Preview</text>
+      <text x="99" y="341" fill="#C2FFF3">Human approval</text>
+      <text x="99" y="441">Render &amp; encode MP4</text>
+    </g>
+    <g fill="#D0DEE5" font-size="21">
+      <text x="99" y="169">Local inputs → Blender scene</text>
+      <text x="99" y="269">Inspection still + SHA-256</text>
+      <text x="99" y="369">Exact digest + current build</text>
+      <text x="99" y="469">Blender → FFmpeg → FFprobe</text>
+    </g>
+  </g>
+</svg>

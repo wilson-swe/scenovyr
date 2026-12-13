@@ -141,6 +141,24 @@
     "compliance/signal-bench-provenance.json": {
       "spdx": "GPL-3.0-or-later"
     },
+    "docs/media/ATTRIBUTION.md": {
+      "spdx": "CC-BY-4.0"
+    },
+    "docs/media/production-pipeline.svg": {
+      "spdx": "CC-BY-4.0"
+    },
+    "docs/media/signal-bench-detail.jpg": {
+      "spdx": "CC-BY-4.0"
+    },
+    "docs/media/signal-bench-hero.jpg": {
+      "spdx": "CC-BY-4.0"
+    },
+    "docs/media/signal-bench-motion.gif": {
+      "spdx": "CC-BY-4.0"
+    },
+    "docs/media/signal-bench-start.jpg": {
+      "spdx": "CC-BY-4.0"
+    },
     "phase12b/quality.py": {
       "spdx": "GPL-3.0-or-later"
     },
