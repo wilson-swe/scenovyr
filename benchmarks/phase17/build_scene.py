@@ -12,7 +12,14 @@ from mathutils import Vector
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from reference import CLIP, FEET, FPS, LIGHT, PRESS, ROLES, SCHEMA_VERSION, SHOTS, SIZE, SOURCE, measure
+from reference import (
+    CLIP, COMPARISON_FIELDS, COMPARISON_SCHEMA_VERSION, FEET, FPS, LIGHT, PRESS,
+    ROLES, SCHEMA_VERSION, SHOTS, SIZE, SOURCE, VARIANTS, measure, measure_comparison,
+)
+
+# Keep the original swing windows; brake by shortening only the last two targets.
+BASE_STRIDE = 1.20
+CINEMATIC_STRIDES = (BASE_STRIDE,) * 4 + (1.14, .86)
 
 
 def material(name, color, metal=0):
@@ -61,20 +68,25 @@ def smooth(t):
     return t * t * (3 - 2 * t)
 
 
-def walk(f, side):
+def swing_progress(f, step):
+    return (f - 1 - 12 * step) / 12
+
+
+def walk(f, side, strides):
     """Alternating 12-frame swings with stationary stance targets."""
     x = -3 + (-.30 if side == 0 else .30)
     z, planted = .084, True
-    for step in range(side, 6, 2):
-        t = (f - 1 - 12 * step) / 12
-        x += 1.20 * smooth(t)
+    for step in range(side, len(strides), 2):
+        t = swing_progress(f, step)
+        x += strides[step] * smooth(t)
         if 0 < t < 1:
-            z += .15 * math.sin(math.pi * t) ** 2
+            z += .15 * math.sin(math.pi * t) ** 2 * (strides[step] / BASE_STRIDE)
             planted = False
     return Vector((x, .19 if side == 0 else -.19, z)), planted
 
 
-def technician(shell, trim, glass):
+def technician(shell, trim, glass, cinematic):
+    strides = CINEMATIC_STRIDES if cinematic else (BASE_STRIDE,) * 6
     body = box('Ochre chassis', (0, 0, 0), (.40, .55, .48), shell, .06)
     head = box('Helmet', (0, 0, 0), (.39, .42, .30), shell, .065)
     visor = box('Visor', (0, 0, 0), (.04, .34, .15), glass)
@@ -92,13 +104,17 @@ def technician(shell, trim, glass):
     for f in ROLES:
         t = min(6, (f - 1) / 12)
         x, bob = -3 + .6 * t, .032 * math.sin(math.pi * t) ** 2
+        if cinematic:
+            # Ease the chassis toward the new stance midpoint, without shifting planted targets.
+            x += sum((stride - BASE_STRIDE) * smooth(swing_progress(f, step))
+                     for step, stride in enumerate(strides)) / 2
         reach = smooth((f - 84) / 10) * (1 - smooth((f - 97) / 9))
         for obj, xyz in ((body, (x, 0, 1.10 + bob)), (head, (x + .04, 0, 1.50 + bob)),
                          (visor, (x + .24, 0, 1.51 + bob)), (belt, (x, 0, .80 + bob))):
             set_location(obj, xyz, f)
         stance[f] = []
         for i, (boot, thigh, shin, upper, fore, glove) in enumerate(rigs):
-            foot, planted = walk(f, i)
+            foot, planted = walk(f, i, strides)
             stance[f].append(planted)
             set_location(boot, foot, f)
             hip = Vector((x, foot.y, .79 + bob))
@@ -112,7 +128,7 @@ def technician(shell, trim, glass):
             shoulder = Vector((x, y, 1.28 + bob))
             hand = Vector((x - .46 * (foot.x - x), y, .78 + bob))
             if i == 1:
-                hand = hand.lerp(Vector((1.04, -.27, 1.115)), reach)
+                hand = hand.lerp(Vector((1.04, -.27, 1.122 if cinematic else 1.115)), reach)
             elbow = shoulder.lerp(hand, .48) + Vector((-.10, math.copysign(.02, y), -.035))
             segment(upper, shoulder, elbow, f)
             segment(fore, elbow, hand, f)
@@ -120,7 +136,7 @@ def technician(shell, trim, glass):
     return hero, rigs, stance
 
 
-def build(scene):
+def build(scene, cinematic):
     slate = material('Ink enamel', (.045, .073, .09), .16)
     concrete = material('Petrol concrete', (.11, .17, .19))
     gold = material('Ochre lacquer', (.68, .32, .055), .20)
@@ -144,31 +160,60 @@ def build(scene):
     beacon = box('Beacon lens', (2.43, .68, 1.47), (.38, .38, .34), amber, .07)
     shader = amber.node_tree.nodes.get('Principled BSDF')
     shader.inputs['Emission Color'].default_value = (1, .28, .035, 1)
-    for f, strength in ((LIGHT - 1, 0), (LIGHT, 4)):
+    practical = None
+    if cinematic:
+        bpy.ops.object.light_add(type='POINT', location=(2.43, .38, 1.57))
+        practical = bpy.context.object.data
+        practical.color, practical.shadow_soft_size = (1, .24, .045), .22
+    for f, active in ((LIGHT - 1, False), (LIGHT, True)):
         socket = shader.inputs['Emission Strength']
-        socket.default_value = strength
+        socket.default_value = (8 if cinematic else 4) if active else 0
         socket.keyframe_insert(data_path='default_value', frame=f)
+        if practical is not None:
+            practical.energy = 45 if active else 0
+            practical.keyframe_insert(data_path='energy', frame=f)
     scene.world = bpy.data.worlds.new('Workshop world')
     if scene.world.node_tree is None:
         scene.world.use_nodes = True
-    scene.world.node_tree.nodes.get('Background').inputs['Color'].default_value = (.18, .18, .18, 1)
-    for xyz, target, watts, width in (
-        ((-3, -3.5, 5), (-1, 0, 0), 1000, 5), ((3, -1, 4), (1, 0, 1), 550, 4),
-        ((-1, 1.8, 4), (-1, 0, 1), 850, 3),
-    ):
+    ambient = .055 if cinematic else .18
+    scene.world.node_tree.nodes.get('Background').inputs['Color'].default_value = (ambient,) * 3 + (1,)
+    if cinematic:
+        lights = (
+            ((-3.4, -3.3, 3.8), (-1, 0, 1), 830, 2.8, (1, .78, .55)),
+            ((3.4, -2.5, 2.9), (1, 0, 1), 240, 3.5, (.48, .67, 1)),
+            ((-.6, 1.75, 3.1), (-.3, 0, 1), 680, 2.2, (.32, .75, 1)),
+        )
+    else:
+        lights = (
+            ((-3, -3.5, 5), (-1, 0, 0), 1000, 5, (1, 1, 1)),
+            ((3, -1, 4), (1, 0, 1), 550, 4, (1, 1, 1)),
+            ((-1, 1.8, 4), (-1, 0, 1), 850, 3, (1, 1, 1)),
+        )
+    for xyz, target, watts, width, color in lights:
         bpy.ops.object.light_add(type='AREA', location=xyz)
         lamp = bpy.context.object
-        lamp.data.energy, lamp.data.size = watts, width
+        lamp.data.energy, lamp.data.size, lamp.data.color = watts, width, color
         aim(lamp, target)
-    hero, rigs, stance = technician(gold, slate, teal)
+    hero, rigs, stance = technician(gold, slate, teal, cinematic)
     # Same side of the action axis throughout; only the crossing shot tracks.
-    for (role, first, last), (xyz, target, lens) in zip(SHOTS, (
-        ((.5, -8.1, 3.6), (-.5, .2, .92), 34),
-        ((.6, -5.4, 2.25), (-.9, 0, .91), 43),
-        ((3.4, -4.6, 2.25), (.82, 0, .91), 40),
-        ((2.75, -3.2, 2.3), (1.02, -.16, 1.14), 58),
-        ((3.75, -5.8, 2.50), (1.47, .12, .93), 46),
-    )):
+    cross = ((.6, -5.4, 2.25), (-.9, 0, .91), 43)
+    if cinematic:
+        views = (
+            ((.1, -7.2, 2.75), (-.7, .15, .94), 34),
+            cross,
+            ((2.9, -3.85, 2.08), (.55, 0, .90), 43),
+            ((2.45, -2.4, 1.65), (1.13, -.25, 1.12), 62),
+            ((3.55, -3.85, 1.95), (1.41, .16, .97), 44),
+        )
+    else:
+        views = (
+            ((.5, -8.1, 3.6), (-.5, .2, .92), 34),
+            cross,
+            ((3.4, -4.6, 2.25), (.82, 0, .91), 40),
+            ((2.75, -3.2, 2.3), (1.02, -.16, 1.14), 58),
+            ((3.75, -5.8, 2.50), (1.47, .12, .93), 46),
+        )
+    for (role, first, last), (xyz, target, lens) in zip(SHOTS, views):
         bpy.ops.object.camera_add(location=xyz)
         camera = bpy.context.object
         camera.name, camera.data.lens = role, lens
@@ -181,34 +226,55 @@ def build(scene):
     return hero, rigs, stance, console, beacon, button, amber
 
 
-def evaluate(scene, hero, rigs, stance, console, beacon, button, amber):
+def world_bounds(obj, graph):
+    evaluated = obj.evaluated_get(graph)
+    return [evaluated.matrix_world @ Vector(corner) for corner in evaluated.bound_box]
+
+
+def projection_bounds(scene, camera, points):
+    x, y, z = zip(*(world_to_camera_view(scene, camera, point) for point in points))
+    return [min(x), min(y), max(x), max(y), min(z), max(z)]
+
+
+def evaluate(scene, hero, rigs, stance, console, beacon, button, amber, comparison):
     samples = []
     for frame in ROLES:
         scene.frame_set(frame)
         graph = bpy.context.evaluated_depsgraph_get()
         camera = scene.camera.evaluated_get(graph)
-        points = [world_to_camera_view(scene, camera, obj.matrix_world @ Vector(corner))
-                  for part in hero for obj in (part.evaluated_get(graph),) for corner in obj.bound_box]
+        points = (point for part in hero for point in world_bounds(part, graph))
 
         def position(obj):
             return obj.evaluated_get(graph).matrix_world.translation
 
-        x, y, z = zip(*points)
+        glove = rigs[1][-1]
         shader = amber.node_tree.evaluated_get(graph).nodes.get('Principled BSDF')
-        samples.append(dict(frame=frame, camera=camera.name,
-                            hero=[min(x), min(y), max(x), max(y), min(z), max(z)],
-                            console=list(position(console)), beacon=list(position(beacon)),
-                            hand_distance=(position(rigs[1][-1]) - position(button)).length,
-                            lit=shader.inputs['Emission Strength'].default_value > 0,
-                            **{side: list(position(rig[0])) if plant else None
-                               for side, rig, plant in zip(FEET, rigs, stance[frame])}))
+        sample = dict(frame=frame, camera=camera.name, hero=projection_bounds(scene, camera, points),
+                      console=list(position(console)), beacon=list(position(beacon)),
+                      hand_distance=(position(glove) - position(button)).length,
+                      lit=shader.inputs['Emission Strength'].default_value > 0,
+                      **{side: list(position(rig[0])) if plant else None
+                         for side, rig, plant in zip(FEET, rigs, stance[frame])})
+        if comparison:
+            sample['beacon_bounds'] = projection_bounds(scene, camera, world_bounds(beacon, graph))
+            sample['pad_z'] = position(button).z
+            sample['pad_gap'] = (min(p.z for p in world_bounds(glove, graph))
+                                 - max(p.z for p in world_bounds(button, graph)))
+        samples.append(sample)
     return samples
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', required=True, type=Path, help='new run directory (parent must exist)')
+    parser.add_argument('--variant', choices=VARIANTS, default='baseline')
+    parser.add_argument('--comparison-report', action='store_true',
+                        help='also emit a v2 comparison.json for the baseline')
     args = parser.parse_args(sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else [])
+    cinematic = args.variant == 'cinematic'
+    if cinematic and args.comparison_report:
+        parser.error('cinematic already emits v2 in report.json; omit --comparison-report')
+    comparison = cinematic or args.comparison_report
     args.output.mkdir()  # Exclusive; never overwrite a prior run.
     (args.output / 'frames').mkdir()
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -219,17 +285,32 @@ def main():
     scene.render.engine = 'BLENDER_EEVEE'
     scene.render.image_settings.file_format = 'PNG'
     scene.render.filepath = '//frames/'
-    samples = evaluate(scene, *build(scene))
+    samples = evaluate(scene, *build(scene, cinematic), comparison)
     metrics = measure(samples)
     if metrics['camera_mismatch_frames'] or metrics['beacon_state_mismatch_frames']:
         raise RuntimeError(f"Timeline mismatch: cameras={metrics['camera_mismatch_frames']}, "
                            f"beacon={metrics['beacon_state_mismatch_frames']}")
     report = dict(schema_version=SCHEMA_VERSION, shots=SHOTS, samples=samples, metrics=metrics,
-                  source=dict(script=SOURCE, variant='baseline', fps=scene.render.fps, size=SIZE,
+                  source=dict(script=SOURCE, variant=args.variant, fps=scene.render.fps, size=SIZE,
                               blender=bpy.app.version_string, build=bpy.app.build_hash.decode('ascii')))
+    reports = {'report.json': report}
+    if comparison:
+        comparison_metrics = measure_comparison(samples)
+        if comparison_metrics['pad_press_frame'] != PRESS:
+            raise RuntimeError(f"Pad reached its lowest point on {comparison_metrics['pad_press_frame']}, "
+                               f"expected {PRESS}")
+        enriched = dict(report, schema_version=COMPARISON_SCHEMA_VERSION,
+                        metrics=dict(metrics, **comparison_metrics))
+        if cinematic:
+            reports['report.json'] = enriched
+        else:
+            reports['comparison.json'] = enriched
+            report['samples'] = [{k: v for k, v in sample.items() if k not in COMPARISON_FIELDS}
+                                 for sample in samples]
     scene.frame_set(scene.frame_start)
     bpy.ops.wm.save_as_mainfile(filepath=str((args.output / 'reference.blend').resolve()))
-    (args.output / 'report.json').write_text(json.dumps(report, indent=2, allow_nan=False) + '\n', encoding='utf-8')
+    for name, data in reports.items():
+        (args.output / name).write_text(json.dumps(data, indent=2, allow_nan=False) + '\n', encoding='utf-8')
 
 
 if __name__ == '__main__':

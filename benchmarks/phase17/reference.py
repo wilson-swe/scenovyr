@@ -4,8 +4,12 @@ import argparse
 import json
 import math
 from pathlib import Path
+from statistics import median
 
 SCHEMA_VERSION = 1
+COMPARISON_SCHEMA_VERSION = 2
+VARIANTS = ('baseline', 'cinematic')
+COMPARISON_FIELDS = ('beacon_bounds', 'pad_gap', 'pad_z')
 SOURCE = 'benchmarks/phase17/build_scene.py'
 FPS, SIZE, CLIP = 24, (640, 360), (.05, 100)
 SHOTS = (
@@ -79,6 +83,32 @@ def measure(samples):
                 beacon_transitions=transitions, beacon_state_mismatch_frames=state_mismatches)
 
 
+def measure_comparison(samples):
+    """Measure the comparison fields after validating the common samples with measure."""
+    spans, areas = [], []
+    for sample in samples:
+        frame = sample['frame']
+        bounds, gap, pad_z = (sample.get(field) for field in COMPARISON_FIELDS)
+        if not _vector(bounds, 6) or not _number(gap) or not _number(pad_z):
+            raise ValueError(f'Invalid comparison sample for frame {frame}')
+        x0, y0, x1, y1, near, far = bounds
+        if x0 > x1 or y0 > y1 or not CLIP[0] <= near <= far <= CLIP[1]:
+            raise ValueError(f'Invalid beacon projection for frame {frame}')
+        if ROLES[frame] == 'resolve':
+            left, right = (sample[side] for side in FEET)
+            if left is None or right is None:
+                raise ValueError(f'Expected both boots planted on frame {frame}')
+            spans.append(math.dist(left[:2], right[:2]))
+            width = max(0, min(1, x1) - max(0, x0))
+            height = max(0, min(1, y1) - max(0, y0))
+            areas.append(width * height * math.prod(SIZE))
+    pressed = min(samples, key=lambda sample: sample['pad_z'])
+    return dict(settled_boot_span_m=round(median(spans), 6),
+                reveal_beacon_bounds_px2=round(median(areas)),
+                activation_pad_gap_m=round(samples[PRESS - 1]['pad_gap'], 6),
+                pad_press_frame=pressed['frame'])
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('report', type=Path)
@@ -87,11 +117,15 @@ def main():
         report = json.loads(args.report.read_text(encoding='utf-8'))
         validate_timeline(report['shots'])
         source = report['source']
-        if (report['schema_version'] != SCHEMA_VERSION or source['script'] != SOURCE
-                or source['variant'] != 'baseline' or source['fps'] != FPS
+        version = report['schema_version']
+        allowed = {SCHEMA_VERSION: VARIANTS[:1], COMPARISON_SCHEMA_VERSION: VARIANTS}
+        if (version not in allowed or source['script'] != SOURCE
+                or source['variant'] not in allowed[version] or source['fps'] != FPS
                 or source['size'] != list(SIZE) or not source['blender'] or not source['build']):
             raise ValueError('Unexpected schema or source metadata')
         metrics = measure(report['samples'])
+        if version == COMPARISON_SCHEMA_VERSION:
+            metrics.update(measure_comparison(report['samples']))
         if metrics != report['metrics']:
             raise ValueError('Reported metrics do not match samples')
     except (OSError, KeyError, TypeError, ValueError) as error:
