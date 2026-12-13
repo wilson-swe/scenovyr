@@ -16,6 +16,9 @@
     "CHANGELOG.md": {
       "spdx": "CC-BY-4.0"
     },
+    "CLI-COMPATIBILITY-PROPOSAL.md": {
+      "spdx": "CC-BY-4.0"
+    },
     "CONTRIBUTING.md": {
       "spdx": "CC-BY-4.0"
     },
@@ -36,7 +39,13 @@
     "LICENSING.md": {
       "spdx": "CC-BY-4.0"
     },
+    "MAINTENANCE-PROPOSAL.md": {
+      "spdx": "CC-BY-4.0"
+    },
     "README.md": {
+      "spdx": "CC-BY-4.0"
+    },
+    "REPRODUCIBILITY-PROPOSAL.md": {
       "spdx": "CC-BY-4.0"
     },
     "ROADMAP.md": {
