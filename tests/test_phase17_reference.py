@@ -3,6 +3,7 @@ import math
 import unittest
 
 from benchmarks.phase17.reference import FPS, SHOTS, measure, validate_timeline
+from benchmarks.phase17 import reference
 
 
 EXPECTED = (
@@ -57,6 +58,32 @@ class ReferenceTest(unittest.TestCase):
         samples[94]['lit'] = False
         self.assertEqual(measure(samples)['beacon_transitions'], [96])
         self.assertEqual(measure(samples)['beacon_state_mismatch_frames'], [95])
+
+    def test_comparison_metrics_match_projected_pixels_and_surface_gap(self):
+        samples = self.samples()
+        for sample in samples:
+            sample.update(beacon_bounds=[-.25, .25, .25, .75, 1, 2], pad_gap=.01,
+                          pad_z=1 if 94 <= sample['frame'] <= 97 else 1.04, left=[.3, .4, 20])
+        samples[93]['pad_gap'] = -.002  # Preserve the sign of penetration.
+        before = copy.deepcopy(samples)
+        self.assertEqual(reference.measure_comparison(samples), dict(
+            settled_boot_span_m=.5, reveal_beacon_bounds_px2=28800,
+            activation_pad_gap_m=-.002, pad_press_frame=94,
+        ))
+        self.assertEqual(samples, before)
+
+    def test_comparison_rejects_unplanted_resolve_and_invalid_projection(self):
+        for patch in (dict(left=None), dict(beacon_bounds=[.8, 0, .2, 1, 1, 2]),
+                      dict(beacon_bounds=[0, 0, 1, 1, 0, 2]), dict(pad_gap=math.nan),
+                      dict(pad_z=math.inf)):
+            samples = self.samples()
+            for sample in samples:
+                sample.update(beacon_bounds=[0, 0, 1, 1, 1, 2], pad_gap=0, pad_z=1, left=[0, 0, 0])
+            samples[108].update(patch)
+            before = copy.deepcopy(samples)
+            with self.subTest(patch=patch), self.assertRaisesRegex(ValueError, 'frame 109'):
+                reference.measure_comparison(samples)
+            self.assertEqual(samples, before)
 
     def test_rejected_samples_are_not_mutated(self):
         for patch in (dict(frame=2), dict(left=[math.inf, 0, 0]), dict(hero=[.8, 0, .2, 1, 1, 2]),
