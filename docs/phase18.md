@@ -31,3 +31,22 @@ Inspect `status` before using `findings`: `clear` means no supported rule fired,
 ## Evaluation boundary
 
 Freeze the detector before evaluating held-out data. Match blocking findings to labels once by class, shot and overlapping frame interval. Count unmatched alerts as false positives and missed labels as false negatives. Report per-class errors as well as pooled precision and recall. Undefined metrics cannot establish acceptance. Synthetic labels test the rules; they do not independently validate real footage or viewer preferences.
+
+## Reproduce the synthetic benchmark
+
+From the repository root, with Python 3.12 (no Blender or network required):
+
+```sh
+python3.12 -B -m unittest discover -s tests -p 'test_phase18*.py'
+python3.12 -B -c "from benchmarks.phase18.scorer import run; from quality_engine.cinematic import evaluate; import json; print(json.dumps(run(evaluate, 'holdout'), indent=2))"
+```
+
+The [generator](../benchmarks/phase18/fixtures.py) pairs each synthetic sequence with one injected fault. Calibration seeds 100–105 and holdout seeds 700–723 are disjoint but share the same timeline and generator. The scorer verifies a SHA-256 fingerprint before running and sends only the report to the detector. Calibration cannot qualify as a pass. Warnings are not blockers. Duplicates count as false alarms; abstaining on a labeled defect counts as a miss.
+
+| Frozen holdout | Detected | False alarms | Misses |
+| --- | ---: | ---: | ---: |
+| Planted drift | 8 | 0 | 0 |
+| Prop jump | 8 | 0 | 0 |
+| Response timing | 8 | 0 | 0 |
+
+On 24 faults and 24 clean controls there were no abstentions. Precision and recall were both 100% on this set, above the proposed 90% and 80% point targets. Descriptive 95% Wilson intervals for either rate span 86.2–100% pooled and 67.6–100% per class. These small, paired cases are not independent real-world observations. Matching checks interval overlap, not exact localization. The fixture deliberately injects defects above the chosen thresholds. Do not infer performance on arbitrary films or human agreement. For future tuning, reserve a new holdout rather than optimizing against these published cases.
