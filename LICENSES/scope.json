@@ -108,6 +108,12 @@
     "benchmarks/phase17/reference.py": {
       "spdx": "GPL-3.0-or-later"
     },
+    "benchmarks/phase18/fixtures.py": {
+      "spdx": "GPL-3.0-or-later"
+    },
+    "benchmarks/phase18/scorer.py": {
+      "spdx": "GPL-3.0-or-later"
+    },
     "cinematic_audio/__init__.py": {
       "spdx": "GPL-3.0-or-later"
     },
@@ -334,6 +340,9 @@
       "spdx": "GPL-3.0-or-later"
     },
     "tests/test_phase17_reference.py": {
+      "spdx": "GPL-3.0-or-later"
+    },
+    "tests/test_phase18_benchmark.py": {
       "spdx": "GPL-3.0-or-later"
     },
     "tests/test_phase18_cinematic.py": {
