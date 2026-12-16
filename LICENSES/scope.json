@@ -168,6 +168,9 @@
     "docs/media/signal-bench-start.jpg": {
       "spdx": "CC-BY-4.0"
     },
+    "docs/phase18.md": {
+      "spdx": "CC-BY-4.0"
+    },
     "phase12b/quality.py": {
       "spdx": "GPL-3.0-or-later"
     },
@@ -223,6 +226,9 @@
       "spdx": "GPL-3.0-or-later"
     },
     "quality_engine/analytics.schema.json": {
+      "spdx": "GPL-3.0-or-later"
+    },
+    "quality_engine/cinematic.py": {
       "spdx": "GPL-3.0-or-later"
     },
     "quality_engine/demo.py": {
@@ -328,6 +334,9 @@
       "spdx": "GPL-3.0-or-later"
     },
     "tests/test_phase17_reference.py": {
+      "spdx": "GPL-3.0-or-later"
+    },
+    "tests/test_phase18_cinematic.py": {
       "spdx": "GPL-3.0-or-later"
     },
     "tests/test_portable_release.py": {
