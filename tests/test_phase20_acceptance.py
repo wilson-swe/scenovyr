@@ -13,7 +13,9 @@ from pathlib import Path
 import struct
 import subprocess
 import tempfile
+from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 import wave
 import zlib
 
@@ -25,7 +27,7 @@ class FixtureTests(unittest.TestCase):
         self.assertGreaterEqual(len(f.EDITS), 10)
         self.assertEqual(len({case.label for case in f.EDITS}), len(f.EDITS))
         with tempfile.TemporaryDirectory() as tmp:
-            author = f.Authoring(Path(tmp))
+            author = f.Authoring(Path(tmp).resolve(strict=True))
             self.assertEqual({i for i in range(f.SHOT_COUNT) if 'grade-source' in author.dependencies(i)},
                              set(f.SHARED_SHOTS))
             self.assertEqual(len({author.dependencies(i)['grade-source'] for i in f.SHARED_SHOTS}), 1)
@@ -57,7 +59,7 @@ class FixtureTests(unittest.TestCase):
         self.assertEqual(struct.unpack('>IIBBBBB', chunks[b'IHDR']), (f.SIZE, f.SIZE, 8, 2, 0, 0, 0))
         self.assertEqual(zlib.decompress(chunks[b'IDAT']), (b'\0' + bytes((32, 48, 64)) * f.SIZE) * f.SIZE)
         with tempfile.TemporaryDirectory() as tmp:
-            path = Path(tmp) / 'master.wav'
+            path = Path(tmp).resolve(strict=True) / 'master.wav'
             f.write_master(path)
             first = path.read_bytes()
             f.write_master(path)
@@ -69,6 +71,42 @@ class FixtureTests(unittest.TestCase):
                 blocks = [master.readframes(f.SAMPLES_PER_FRAME) for _ in range(f.FRAME_COUNT + 2)]
             self.assertEqual([i for i, block in enumerate(blocks) if any(block)],
                              [*f.marker_frames(), f.FRAME_COUNT + 1])
+
+
+class TemporaryRootTests(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        root = Path(temporary.name).resolve(strict=True)
+        self.physical = root / 'physical'
+        self.physical.mkdir()
+        alias = root / 'alias'
+        alias.symlink_to(self.physical, target_is_directory=True)
+        self.enterContext(patch.object(tempfile, 'tempdir', str(alias)))
+
+    def test_acceptance_uses_physical_temporary_root(self):
+        case = SelectiveAcceptance()
+        try:
+            case.setUp()
+            self.assertEqual(case.cache.parent.parent, self.physical)
+        finally:
+            case.doCleanups()
+        self.assertEqual(list(self.physical.iterdir()), [])
+
+    def test_benchmark_uses_physical_temporary_root(self):
+        from benchmarks.phase20 import measure
+
+        class StopBeforeRender(Exception):
+            pass
+
+        def check_audio_path(path, _frames_per_shot):
+            self.assertEqual(path.parent.parent, self.physical)
+            raise StopBeforeRender
+
+        with patch.object(measure, 'write_audio', side_effect=check_audio_path):
+            with self.assertRaises(StopBeforeRender):
+                measure.run_pair(SimpleNamespace(frames_per_shot=1), None, 1, (), (), 'unused')
+        self.assertEqual(list(self.physical.iterdir()), [])
 
 
 def media_command(*args):
@@ -88,7 +126,7 @@ class SelectiveAcceptance(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
-        self.root = Path(tmp.name)
+        self.root = Path(tmp.name).resolve(strict=True)
         self.cache = self.root / 'cache'
         self.cache.mkdir()
         self.master = self.root / 'master.wav'

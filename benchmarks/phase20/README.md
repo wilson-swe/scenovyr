@@ -20,7 +20,10 @@ smoke evidence to estimate the time on the candidate machine.
 
 - Each fresh temporary directory contains its own seeded cache, three distinct
   MP4 outputs, and one shared zero-origin PCM WAV. The master is exactly as long
-  as the timeline. Outputs and cache are removed after the pair.
+  as the timeline. Outputs and cache are removed after the pair. The benchmark
+  and acceptance tests resolve their temporary root after creating it, so a
+  symlinked `TMPDIR` such as macOS's `/var` alias needs no setup. The production
+  cache still requires a path with no symlink components.
 - The five equal-work shots have contiguous global frame ranges, a rotating lit
   cube, different colors, the same 256×144 RGB PNG settings, and the same fixed
   Cycles CPU settings. Only the third shot changes color between seed and edit.

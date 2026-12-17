@@ -171,7 +171,7 @@ def fingerprint(args, output):
 
 def run_pair(args, engine, index, base, revision, renderer_id):
     with tempfile.TemporaryDirectory(prefix='phase20-pair-') as directory:
-        root = Path(directory)
+        root = Path(directory).resolve(strict=True)
         cache, audio = root / 'cache', root / 'timeline.wav'
         cache.mkdir()
         write_audio(audio, args.frames_per_shot)
