@@ -169,7 +169,7 @@ class SelectiveAcceptance(unittest.TestCase):
             next_pts += Fraction(frame['nb_samples'], rate)
 
         decode = ('ffmpeg', '-nostdin', '-v', 'error', '-xerror', '-threads', '1', '-i', str(output))
-        rgb = media_command(*decode, '-map', '0:v:0', '-vsync', '0', '-pix_fmt', 'rgb24',
+        rgb = media_command(*decode, '-map', '0:v:0', '-fps_mode', 'passthrough', '-pix_fmt', 'rgb24',
                             '-threads', '1', '-f', 'rawvideo', 'pipe:1')
         pcm = media_command(*decode, '-map', '0:a:0', '-c:a', 'pcm_s16le', '-f', 's16le', 'pipe:1')
         stride = f.SIZE * f.SIZE * 3
