@@ -229,6 +229,11 @@ class RenderCache:
     def __init__(self, root):
         self._root = Path(root).absolute()
 
+    def validate_root(self) -> None:
+        """Reject an unsafe root or ancestor without creating a missing root."""
+        with suppress(FileNotFoundError), _directory(self._root):
+            pass
+
     def store(self, fingerprint: str, source) -> str:
         """Publish a copy and its shot record, returning the content SHA-256."""
         if not _is_digest(fingerprint):
